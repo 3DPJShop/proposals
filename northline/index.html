@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<title>Proposal for Northline Commerce</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=DM+Sans:wght@400;500;700&display=swap">
+<style>
+/* Layout: one column that reads like a spec label. A before/after item card opens it, then a today/after ledger,
+   then three price plates. Single dark look on purpose: black and gold are the client's own brand. */
+:root {
+  color-scheme: dark;
+  --ink: #0e0d0a;        /* page ground, warm black */
+  --panel: #18160f;      /* raised surface */
+  --line: #332e20;       /* hairlines */
+  --gold: #cba44c;       /* their gold: headings, prices, the "after" side */
+  --gold-soft: #ecd9a0;  /* gold on small text */
+  --paper: #f4eedd;      /* body text */
+  --muted: #aaa18a;      /* secondary text, the "today" side */
+  --faded: #6f6857;      /* placeholders */
+  --display: "Cormorant Garamond", "Iowan Old Style", Georgia, serif;
+  --body: "DM Sans", "Helvetica Neue", Arial, sans-serif;
+}
+body { background: var(--ink); color: var(--paper); font-family: var(--body); font-size: 16px; line-height: 1.55; }
+.wrap { max-width: 920px; margin: 0 auto; padding-block: 28px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1, h2, h3 { font-family: var(--display); color: var(--gold); font-weight: 600; text-wrap: balance; margin: 0; line-height: 1.12; }
+h1 { font-size: clamp(2rem, 6.4vw, 3.3rem); }
+h2 { font-size: clamp(1.55rem, 4.4vw, 2.1rem); margin-bottom: 14px; }
+h3 { font-size: 1.45rem; }
+p { margin: 0; max-width: 65ch; }
+.eyebrow { font-size: .74rem; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); margin-bottom: 12px; }
+.lede { margin-top: 14px; color: var(--paper); font-size: 1.05rem; }
+.draft { background: var(--gold); color: var(--ink); font-weight: 700; font-size: .8rem; letter-spacing: .06em; text-transform: uppercase; text-align: center; padding: 8px max(16px, env(safe-area-inset-right, 0px)) 8px max(16px, env(safe-area-inset-left, 0px)); }
+section { border-top: 1px solid var(--line); }
+
+/* before / after item cards */
+.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-top: 26px; }
+.item { min-width: 0; border: 1px solid var(--line); border-radius: 6px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.item.after { border-color: var(--gold); background: var(--panel); }
+.tag { font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.item.after .tag { color: var(--gold); }
+.shot { aspect-ratio: 4 / 3; max-width: 100%; border-radius: 4px; display: grid; place-items: center; text-align: center; font-size: .82rem; padding: 10px; }
+.shot.none { background: #26241e; color: var(--faded); }
+.shot.real { background: repeating-linear-gradient(135deg, #221f15 0 14px, #1c1a12 14px 28px); color: var(--gold-soft); border: 1px dashed var(--gold); }
+.name { font-weight: 500; }
+.ask { color: var(--muted); font-style: italic; }
+.price { font-family: var(--display); font-size: 2.1rem; font-weight: 700; color: var(--gold); line-height: 1; font-variant-numeric: tabular-nums; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { font-size: .76rem; border: 1px solid var(--line); border-radius: 999px; padding: 3px 9px; color: var(--gold-soft); }
+.btn { display: inline-block; font-size: .85rem; font-weight: 700; border-radius: 4px; padding: 8px 12px; text-align: center; }
+.btn.solid { background: var(--gold); color: var(--ink); }
+.btn.ghost { border: 1px solid var(--line); color: var(--muted); }
+.btns { display: flex; flex-wrap: wrap; gap: 8px; }
+.note { font-size: .8rem; color: var(--muted); margin-top: 10px; }
+
+/* today / after ledger */
+.ledger { display: grid; gap: 0; }
+.row { display: grid; grid-template-columns: 7.5rem 1fr 1fr; gap: 14px; padding: 14px 0; border-top: 1px solid var(--line); }
+.row:first-child { border-top: 0; }
+.row > div { min-width: 0; }
+.what { font-family: var(--display); font-size: 1.25rem; color: var(--gold); font-weight: 600; }
+.today { color: var(--muted); }
+.after-cell { color: var(--paper); }
+.lab { display: block; font-size: .68rem; letter-spacing: .14em; text-transform: uppercase; color: var(--faded); margin-bottom: 2px; }
+.after-cell .lab { color: var(--gold); }
+@media (max-width: 640px) { .row { grid-template-columns: 1fr; gap: 6px; } }
+
+/* price plates */
+.plates { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; }
+.plate { min-width: 0; border: 1px solid var(--line); border-radius: 6px; padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+.plate.main { border-color: var(--gold); background: var(--panel); }
+.plate .price small { font-family: var(--body); font-size: .85rem; font-weight: 400; color: var(--muted); margin-left: 6px; }
+.plate ul, .plain { margin: 0; padding-left: 1.1rem; display: grid; gap: 7px; }
+.plate li, .plain li { padding-left: 2px; }
+.plate li::marker, .plain li::marker { color: var(--gold); }
+.fine { font-size: .84rem; color: var(--muted); }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 28px; }
+.two > div { min-width: 0; }
+ol.steps { margin: 0; padding-left: 1.3rem; display: grid; gap: 8px; }
+ol.steps li::marker { color: var(--gold); font-weight: 700; }
+strong { color: var(--gold-soft); font-weight: 700; }
+.stars { color: var(--gold); letter-spacing: 2px; }
+footer { border-top: 1px solid var(--line); color: var(--muted); font-size: .82rem; }
+html,body{margin:0}
+img{max-width:100%}
+</style>
+</head>
+<body>
+<header class="wrap">
+  <div class="eyebrow">Proposal for Northline Commerce · December 2026 · from 3DPJulius</div>
+  <h1>Your Marketplace page sells every day. Your website can too.</h1>
+  <p class="lede">On Marketplace you show a price on every listing, photos of real boxed stock and a 4.8 rating. Your website shows none of that yet. This proposal moves what already works onto a shop you own.</p>
+
+  <div class="pair">
+    <div class="item">
+      <div class="tag">Your website today</div>
+      <div class="shot none">No picture</div>
+      <div class="name">Frigidaire 7.5 cu. ft. top-freezer refrigerator</div>
+      <div class="chips"><span class="chip">Open box</span></div>
+      <div class="ask">Ask for price</div>
+      <div class="btns"><span class="btn ghost">Connect with us</span></div>
+    </div>
+    <div class="item after">
+      <div class="tag">The same item, after</div>
+      <div class="shot real">Your own photo of the real unit, in its box</div>
+      <div class="name">Frigidaire 7.5 cu. ft. top-freezer refrigerator</div>
+      <div class="chips"><span class="chip">Open box · Grade A</span><span class="chip">3-month exchange warranty</span><span class="chip">Delivery available</span><span class="chip">3 left</span></div>
+      <div class="fine">Grade A: box opened, no marks, tested and working, all parts included.</div>
+      <div class="price">$230</div>
+      <div class="btns"><span class="btn solid">Buy now</span><span class="btn ghost">Make an offer</span></div>
+    </div>
+  </div>
+  <p class="note">Example only. The price and the warranty wording come from your own Marketplace listings; the grade and the stock count are suggestions for you to decide.</p>
+</header>
+
+<section>
+  <div class="wrap">
+    <h2>What changes</h2>
+    <div class="ledger">
+      <div class="row"><div class="what">Prices</div><div class="today"><span class="lab">Today</span>All 44 items say "Ask for price".</div><div class="after-cell"><span class="lab">After</span>Every item shows its price, the same one you already post on Marketplace.</div></div>
+      <div class="row"><div class="what">Photos</div><div class="today"><span class="lab">Today</span>18 of the 44 items show an empty grey box.</div><div class="after-cell"><span class="lab">After</span>Your own photos of the real boxed units, several per item.</div></div>
+      <div class="row"><div class="what">Buying</div><div class="today"><span class="lab">Today</span>Every sale starts with a message.</div><div class="after-cell"><span class="lab">After</span>Buyers can pay online at your price, or message you as before and pay at pickup or delivery. You choose which items can be bought online.</div></div>
+      <div class="row"><div class="what">Offers</div><div class="today"><span class="lab">Today</span>Buyers negotiate with you in Messenger.</div><div class="after-cell"><span class="lab">After</span>They still do. Each item shows your asking price and a "Make an offer" button that opens Messenger with the item already named. When you agree, you send a payment link at the agreed price from your phone, or the buyer pays at pickup.</div></div>
+      <div class="row"><div class="what">Trust</div><div class="today"><span class="lab">Today</span>No warranty, delivery, pickup or returns information.</div><div class="after-cell"><span class="lab">After</span>Your exchange warranty, delivery and pickup written out plainly, on their own pages and on every item.</div></div>
+      <div class="row"><div class="what">Reputation</div><div class="today"><span class="lab">Today</span>Your 4.8 rating from 19 Marketplace buyers is not on the site.</div><div class="after-cell"><span class="lab">After</span>The rating is shown with a link, and every buyer is asked for a Google review after the sale.</div></div>
+      <div class="row"><div class="what">Range</div><div class="today"><span class="lab">Today</span>Bikes, scooters and laptops sell on Marketplace. Those sections of the site are empty.</div><div class="after-cell"><span class="lab">After</span>The full range. A section only appears when it has stock.</div></div>
+      <div class="row"><div class="what">Sold items</div><div class="today"><span class="lab">Today</span>The same item is posted many times, and sold ones stay up.</div><div class="after-cell"><span class="lab">After</span>One page per item, showing how many are left. When the last one sells online it comes off the shop by itself; after a cash sale you mark it sold on your phone.</div></div>
+      <div class="row"><div class="what">The site</div><div class="today"><span class="lab">Today</span>A "free trial" banner on every page says the site will expire.</div><div class="after-cell"><span class="lab">After</span>Your own shop on your own account. No banner, nothing that expires, and the security updates are done by the platform.</div></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap two">
+    <div>
+      <h2>Get found on Google, not only on Marketplace</h2>
+      <p>A Google Business Profile is the free listing that appears in Google Search and on Google Maps when someone looks for your name or for appliances near them. If you already have one, I tidy it and connect it to the shop. If not, I set it up with you.</p>
+      <ul class="plain" style="margin-top:14px">
+        <li><strong>Reviews everyone can see.</strong> Your 4.8 rating lives inside Facebook. Google reviews show to anyone who searches for you.</li>
+        <li><strong>No storefront needed.</strong> If you deliver or meet buyers, Google lets you show the area you serve and keep the address private.</li>
+        <li><strong>Tap-to-review cards.</strong> At pickup the buyer taps their phone on the card and lands on your review page.</li>
+        <li><strong>Google checks the business is real</strong> before the listing goes live. I prepare everything; the check itself is done by you.</li>
+      </ul>
+    </div>
+    <div class="item after" aria-label="Example of a Google listing">
+      <div class="tag">How it can look in a Google search</div>
+      <div class="name" style="font-size:1.15rem">Your shop name</div>
+      <div><span class="stars">★★★★★</span> <span class="fine">your Google reviews</span></div>
+      <div class="fine">Appliance store · Open-box appliances and electronics</div>
+      <div class="fine">Open today · the hours you set · Delivers across your area</div>
+      <div class="btns"><span class="btn ghost">Website</span><span class="btn ghost">Call</span><span class="btn ghost">Directions</span></div>
+      <div class="shot real" style="aspect-ratio: 16 / 7">Photos of your real stock</div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>What is included, and what it costs</h2>
+    <div class="price" style="margin-bottom:16px">$500<small>one time, for the shop and the automations together</small></div>
+    <div class="plates">
+      <div class="plate">
+        <h3>The Shop</h3>
+        <ul>
+          <li>Your logo and your black and gold look on a Shopify shop</li>
+          <li>Up to 60 items moved over, each with price, photos and a condition grade</li>
+          <li>Pages for delivery and pickup, warranty, returns, privacy, terms, about and contact</li>
+          <li>Online payment and payment links at an agreed price, set up and tested with a test order</li>
+          <li>Built for phones first</li>
+          <li>One hour with you, so you can add and change items from your phone</li>
+          <li>Two rounds of changes before launch</li>
+        </ul>
+      </div>
+      <div class="plate main">
+        <h3>The Automations</h3>
+        <ul>
+          <li><strong>Google Business Profile.</strong> Your free listing on Google Search and Maps, set up with you: hours, photos of real stock, your delivery area, a link to the shop</li>
+          <li><strong>Google review requests.</strong> A message after each sale, plus 2 tap-to-review cards for pickups and deliveries</li>
+          <li><strong>New-arrivals list.</strong> Buyers sign up; an email goes out when stock lands</li>
+          <li><strong>One inbox.</strong> Enquiries in one place, with saved answers to the usual questions</li>
+        </ul>
+      </div>
+    </div>
+    <p class="note">To start: a deposit of $125 (about a quarter, non-refundable). The balance of $375 is due on launch day. After launch you run the shop yourself; any later change is quoted before work starts. Also later, when you want them: local ads for new arrivals, and a helper that turns a phone photo and a model number into a draft listing.</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap two">
+    <div>
+      <h2>What you pay others</h2>
+      <ul class="plain">
+        <li><strong>Shopify:</strong> about $50 a month, paid by you directly to Shopify. It often runs promos for new shops, so the first months can cost less.</li>
+        <li><strong>Card fees:</strong> 2.8% + 30¢ on each online card payment. A $230 item paid by card online costs about $6.74 in fees. Payments you take at pickup are outside Shopify.</li>
+        <li><strong>Your domain:</strong> you already have it. It moves with you.</li>
+      </ul>
+      <p class="fine" style="margin-top:10px">Shopify's Canadian list price was $49 a month when read on 1 December 2026. It can change. Shopify approves card payments for every new shop at sign-up.</p>
+    </div>
+    <div>
+      <h2>You own everything</h2>
+      <ul class="plain">
+        <li>The shop, its customers and its payouts are on <strong>your</strong> account, in your name.</li>
+        <li>I work as a helper you invite. You choose what I can see and can remove me at any time.</li>
+        <li>I never see your bank details and I keep no copy of your customers' information.</li>
+        <li>If we ever part ways, the whole shop stays with you.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap two">
+    <div>
+      <h2>What I need from you</h2>
+      <ul class="plain">
+        <li>Your OK to use your Marketplace prices, or a price list</li>
+        <li>Your photos of the real units, as taken on the phone</li>
+        <li>Your warranty, returns and delivery terms in your own words</li>
+        <li>Pickup address and hours, as you want them shown</li>
+        <li>Which name the shop carries</li>
+        <li>The product list from your current site, exported once</li>
+      </ul>
+    </div>
+    <div>
+      <h2>How we start</h2>
+      <ol class="steps">
+        <li>You pick a package.</li>
+        <li>You pay the deposit and get an invoice.</li>
+        <li>You send the prices, photos and terms.</li>
+        <li>I build the shop on a private preview.</li>
+        <li>You check it on your phone and ask for changes.</li>
+        <li>Launch day, then the one-hour hand-over.</li>
+      </ol>
+      <p class="fine" style="margin-top:10px">Two to three weeks from the day the deposit and your content arrive.</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">Prepared by 3DPJulius. All prices in Canadian dollars. This is a quote, not an invoice.</div>
+</footer>
+</body>
+</html>
