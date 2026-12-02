@@ -8,126 +8,390 @@
 <title>Proposal for Northline Commerce</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=DM+Sans:wght@400;500;700&display=swap">
 <style>
-/* Layout: one column that reads like a spec label. A before/after item card opens it, then a today/after ledger,
-   then three price plates. Single dark look on purpose: black and gold are the client's own brand. */
+/* One dark look on purpose: warm black and their own gold. Their real logo and their real Frigidaire open the page;
+   the signature moment is the drag-to-compare of their site today against the new shop. */
 :root {
   color-scheme: dark;
   --ink: #0e0d0a;        /* page ground, warm black */
-  --panel: #18160f;      /* raised surface */
-  --line: #332e20;       /* hairlines */
-  --gold: #cba44c;       /* their gold: headings, prices, the "after" side */
+  --panel: #17150f;      /* raised surface */
+  --line: #2f2a1d;       /* hairlines */
+  --gold: #cba44c;       /* their gold: headings, prices, the new shop */
   --gold-soft: #ecd9a0;  /* gold on small text */
   --paper: #f4eedd;      /* body text */
-  --muted: #aaa18a;      /* secondary text, the "today" side */
-  --faded: #6f6857;      /* placeholders */
+  --muted: #aaa18a;      /* secondary text, the "before" side */
   --display: "Cormorant Garamond", "Iowan Old Style", Georgia, serif;
   --body: "DM Sans", "Helvetica Neue", Arial, sans-serif;
+  --ease: cubic-bezier(.2, .7, .2, 1);
 }
-body { background: var(--ink); color: var(--paper); font-family: var(--body); font-size: 16px; line-height: 1.55; }
-.wrap { max-width: 920px; margin: 0 auto; padding-block: 28px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
-h1, h2, h3 { font-family: var(--display); color: var(--gold); font-weight: 600; text-wrap: balance; margin: 0; line-height: 1.12; }
-h1 { font-size: clamp(2rem, 6.4vw, 3.3rem); }
-h2 { font-size: clamp(1.55rem, 4.4vw, 2.1rem); margin-bottom: 14px; }
-h3 { font-size: 1.45rem; }
-p { margin: 0; max-width: 65ch; }
-.eyebrow { font-size: .74rem; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); margin-bottom: 12px; }
-.lede { margin-top: 14px; color: var(--paper); font-size: 1.05rem; }
-.draft { background: var(--gold); color: var(--ink); font-weight: 700; font-size: .8rem; letter-spacing: .06em; text-transform: uppercase; text-align: center; padding: 8px max(16px, env(safe-area-inset-right, 0px)) 8px max(16px, env(safe-area-inset-left, 0px)); }
-section { border-top: 1px solid var(--line); }
-
-/* before / after item cards */
-.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-top: 26px; }
-.item { min-width: 0; border: 1px solid var(--line); border-radius: 6px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
-.item.after { border-color: var(--gold); background: var(--panel); }
-.tag { font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
-.item.after .tag { color: var(--gold); }
-.shot { aspect-ratio: 4 / 3; max-width: 100%; border-radius: 4px; display: grid; place-items: center; text-align: center; font-size: .82rem; padding: 10px; }
-.shot.none { background: #26241e; color: var(--faded); }
-.shot.real { background: repeating-linear-gradient(135deg, #221f15 0 14px, #1c1a12 14px 28px); color: var(--gold-soft); border: 1px dashed var(--gold); }
-.name { font-weight: 500; }
-.ask { color: var(--muted); font-style: italic; }
-.price { font-family: var(--display); font-size: 2.1rem; font-weight: 700; color: var(--gold); line-height: 1; font-variant-numeric: tabular-nums; }
-.chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.chip { font-size: .76rem; border: 1px solid var(--line); border-radius: 999px; padding: 3px 9px; color: var(--gold-soft); }
-.btn { display: inline-block; font-size: .85rem; font-weight: 700; border-radius: 4px; padding: 8px 12px; text-align: center; }
-.btn.solid { background: var(--gold); color: var(--ink); }
-.btn.ghost { border: 1px solid var(--line); color: var(--muted); }
-.btns { display: flex; flex-wrap: wrap; gap: 8px; }
-.note { font-size: .8rem; color: var(--muted); margin-top: 10px; }
-
-/* today / after ledger */
-.ledger { display: grid; gap: 0; }
-.row { display: grid; grid-template-columns: 7.5rem 1fr 1fr; gap: 14px; padding: 14px 0; border-top: 1px solid var(--line); }
-.row:first-child { border-top: 0; }
-.row > div { min-width: 0; }
-.what { font-family: var(--display); font-size: 1.25rem; color: var(--gold); font-weight: 600; }
-.today { color: var(--muted); }
-.after-cell { color: var(--paper); }
-.lab { display: block; font-size: .68rem; letter-spacing: .14em; text-transform: uppercase; color: var(--faded); margin-bottom: 2px; }
-.after-cell .lab { color: var(--gold); }
-@media (max-width: 640px) { .row { grid-template-columns: 1fr; gap: 6px; } }
-
-/* price plates */
-.plates { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; }
-.plate { min-width: 0; border: 1px solid var(--line); border-radius: 6px; padding: 18px; display: flex; flex-direction: column; gap: 12px; }
-.plate.main { border-color: var(--gold); background: var(--panel); }
-.plate .price small { font-family: var(--body); font-size: .85rem; font-weight: 400; color: var(--muted); margin-left: 6px; }
-.plate ul, .plain { margin: 0; padding-left: 1.1rem; display: grid; gap: 7px; }
-.plate li, .plain li { padding-left: 2px; }
-.plate li::marker, .plain li::marker { color: var(--gold); }
-.fine { font-size: .84rem; color: var(--muted); }
-.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 28px; }
-.two > div { min-width: 0; }
-ol.steps { margin: 0; padding-left: 1.3rem; display: grid; gap: 8px; }
-ol.steps li::marker { color: var(--gold); font-weight: 700; }
+html, body { margin: 0; }
+*, *::before, *::after { box-sizing: border-box; }
+img { max-width: 100%; }
+[hidden] { display: none !important; }
+body { background: var(--ink); color: var(--paper); font-family: var(--body); font-size: 16px; line-height: 1.6; -webkit-text-size-adjust: 100%; }
+a { color: inherit; }
+a:focus-visible, input:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 3px; border-radius: 4px; }
+p { margin: 0; }
+h1, h2, h3 { font-family: var(--display); color: var(--gold); font-weight: 600; margin: 0; line-height: 1.08; text-wrap: balance; letter-spacing: -.005em; }
+h1 { font-size: clamp(2.5rem, 10.6vw, 4.5rem); }
+h2 { font-size: clamp(2rem, 7.6vw, 3rem); margin-bottom: 18px; }
+h3 { font-size: 1.6rem; }
 strong { color: var(--gold-soft); font-weight: 700; }
-.stars { color: var(--gold); letter-spacing: 2px; }
-footer { border-top: 1px solid var(--line); color: var(--muted); font-size: .82rem; }
-html,body{margin:0}
-img{max-width:100%}
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.wrap { max-width: 1080px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.draft { background: var(--gold); color: var(--ink); font-weight: 700; font-size: .8rem; letter-spacing: .02em; text-align: center; padding: 9px max(16px, env(safe-area-inset-right, 0px)) 9px max(16px, env(safe-area-inset-left, 0px)); }
+section { border-top: 1px solid var(--line); padding-block: 64px; }
+.intro { color: var(--muted); max-width: 40em; font-size: 1.02rem; }
+.fine { font-size: .86rem; color: var(--muted); }
+ul.plain { margin: 0; padding-left: 1.15rem; display: grid; gap: 10px; }
+ul.plain li::marker { color: var(--gold); }
+
+/* hero */
+.hero { display: grid; padding-block: 30px 64px; }
+.for { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 14px; color: var(--muted); font-size: .95rem; }
+.logo-box { position: relative; display: block; width: min(230px, 62vw); line-height: 0; overflow: hidden; }
+.logo-box img { display: block; width: 100%; height: auto; }
+.by { margin-top: 8px; color: var(--muted); font-size: .88rem; }
+.hero h1 { margin-top: 26px; }
+.lede { margin-top: 26px; font-size: 1.1rem; line-height: 1.6; max-width: 34em; }
+.facts { list-style: none; margin: 24px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.facts li { border: 1px solid var(--line); background: var(--panel); border-radius: 999px; padding: 7px 14px; font-size: .9rem; color: var(--gold-soft); }
+.cta { justify-self: start; display: inline-flex; align-items: center; min-height: 52px; margin-top: 28px; padding: 0 26px; border-radius: 999px; background: linear-gradient(180deg, #dcb862, #b98f36); color: #15120a; font-weight: 700; text-decoration: none; }
+.cta:hover { background: var(--gold-soft); }
+
+/* the hero's picture: one of their items as a card from the new shop */
+.showcase { position: relative; margin: 34px 0 0; display: grid; justify-items: center; gap: 14px; }
+.showcase::before { content: ""; position: absolute; inset: -6% 0 8%; background: radial-gradient(ellipse 50% 46% at 50% 46%, rgba(203, 164, 76, .22), rgba(203, 164, 76, 0) 72%); pointer-events: none; }
+.pcard { position: relative; width: min(290px, 100%); border: 1px solid rgba(203, 164, 76, .6); border-radius: 22px; background: var(--panel); overflow: hidden; box-shadow: 0 34px 60px -30px #000; animation: up 1s var(--ease) .3s both; }
+.pcard-img { display: grid; place-items: center; padding: 20px; background: linear-gradient(180deg, #f6f2e7, #e3dbc6); }
+.pcard-img img { display: block; height: 236px; width: auto; }
+.pcard-body { display: grid; gap: 10px; padding: 16px 18px 18px; }
+.pcard-name { font-weight: 500; line-height: 1.35; }
+.pcard-chips { display: flex; flex-wrap: wrap; gap: 6px; font-size: .8rem; color: var(--gold-soft); }
+.pcard-chips span { border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; }
+.pcard-price { font-family: var(--display); font-weight: 700; font-size: 2.7rem; line-height: 1; color: var(--gold); font-variant-numeric: lining-nums; animation: fade .9s ease 1.1s both; }
+.pcard-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: .9rem; font-weight: 700; text-align: center; }
+.pcard-btns span { border-radius: 999px; padding: 10px 8px; border: 1px solid var(--gold); color: var(--gold-soft); }
+.pcard-btns .solid { background: linear-gradient(180deg, #dcb862, #b98f36); border-color: #dcb862; color: #15120a; }
+.showcase figcaption { position: relative; text-align: center; font-size: .8rem; color: var(--muted); animation: fade .9s ease .5s both; }
+@media (min-width: 860px) {
+  .hero .showcase { grid-column: 2; grid-row: 1 / span 7; align-self: center; margin: 0; }
+  .pcard { width: min(330px, 100%); }
+  .pcard-img img { height: 290px; }
+}
+
+/* the stage: their Frigidaire with the price tag it never had */
+.stage { position: relative; margin: 30px 0 0; height: 360px; --fh: 292px; overflow-x: clip; }
+.stage::before { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse 46% 48% at 42% 52%, rgba(203, 164, 76, .2), rgba(203, 164, 76, 0) 72%); }
+.stage::after { content: ""; position: absolute; left: calc(50% - 150px); width: 200px; bottom: 30px; height: 22px; background: radial-gradient(closest-side, rgba(0, 0, 0, .75), rgba(0, 0, 0, 0)); }
+.fridge { position: absolute; z-index: 1; bottom: 40px; left: calc(50% - 104px); height: var(--fh); width: auto; }
+.hang { position: absolute; z-index: 2; top: 0; left: calc(50% + 18px); width: 156px; transform-origin: 24px 0; perspective: 700px; }
+.hang::before { content: ""; position: absolute; z-index: 3; left: 23.5px; top: 0; width: 1px; height: 88px; background: linear-gradient(rgba(236, 217, 160, .15), var(--gold-soft)); }
+.tag { display: grid; margin-top: 76px; transform-style: preserve-3d; }
+.face { grid-area: 1 / 1; position: relative; border-radius: 12px 12px 12px 12px; padding: 30px 14px 14px; -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+.face::before { content: ""; position: absolute; top: 9px; left: 18px; width: 12px; height: 12px; border-radius: 50%; background: var(--ink); box-shadow: inset 0 0 0 1.5px rgba(203, 164, 76, .5); }
+.front { background: linear-gradient(165deg, #f7f0dd, #e6d5a8); color: #2a2416; box-shadow: 0 18px 30px -16px rgba(0, 0, 0, .9); }
+.front b { display: block; font-family: var(--display); font-weight: 700; font-size: 3rem; line-height: .9; color: #1b170d; font-variant-numeric: lining-nums; }
+.front span { display: block; margin-top: 8px; font-size: .78rem; line-height: 1.35; }
+.back { transform: rotateY(180deg); background: #1d1a12; border: 1px solid var(--line); color: var(--muted); display: grid; align-content: center; }
+.back span { font-size: 1.05rem; font-style: italic; }
+.stage figcaption { position: absolute; left: 0; right: 0; bottom: 0; text-align: center; font-size: .8rem; color: var(--muted); }
+
+/* hero load sequence: CSS only, transform and opacity only */
+@keyframes up { from { opacity: 0; transform: translateY(16px); } }
+@keyframes fade { from { opacity: 0; } }
+@keyframes drop {
+  0% { opacity: 0; transform: translateY(-46px) rotate(-9deg); }
+  26% { opacity: 1; transform: translateY(0) rotate(6deg); }
+  45% { transform: rotate(-4deg); }
+  63% { transform: rotate(2.2deg); }
+  81% { transform: rotate(-.8deg); }
+  100% { transform: none; }
+}
+@keyframes flip { 0%, 32% { transform: rotateY(180deg); } 100% { transform: rotateY(0deg); } }
+@keyframes sheen-out { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+@keyframes sheen-in { from { transform: translateX(40%); } to { transform: translateX(-100%); } }
+@keyframes grow { from { transform: scaleX(0); } }
+.for { animation: up .7s var(--ease) both; }
+.hero h1 { animation: up .8s var(--ease) .12s both; }
+.fridge { animation: up 1s var(--ease) .3s both; }
+.hang { animation: drop 2.3s ease-out .75s both; }
+/* the tag swings in on its string and settles; then the price rises into place and light passes once over the card (no flip) */
+.front { overflow: hidden; }
+/* the retail price shows first, a line is drawn through it, then the client's own price rises in under it */
+.front .was { display: block; margin-bottom: 6px; font-size: .74rem; color: #6a5d3c; white-space: nowrap; animation: fade .7s ease 1.75s both; }
+.front .was s { position: relative; text-decoration: none; font-size: 1.1rem; font-weight: 700; color: #7c6d47; margin-right: 3px; font-variant-numeric: lining-nums; }
+.front .was s::after { content: ""; position: absolute; left: -3px; right: -3px; top: 52%; height: 2px; border-radius: 2px; background: #8a2b1f; transform: scaleX(1); transform-origin: left center; animation: strike .5s ease-out 2.35s both; }
+@keyframes strike { from { transform: scaleX(0); } }
+.front b { animation: price-in .8s var(--ease) 2.7s both; }
+.front span { animation: fade .8s ease 3.05s both; }
+.front::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, rgba(255, 255, 255, 0) 36%, rgba(255, 255, 255, .6) 50%, rgba(255, 255, 255, 0) 64%); transform: translateX(-130%); animation: tag-shine 1.2s ease-in-out 3.4s both; pointer-events: none; }
+@keyframes price-in { from { opacity: 0; transform: translateY(10px) scale(.92); } }
+@keyframes tag-shine { from { transform: translateX(-130%); } to { transform: translateX(130%); } }
+.by, .lede, .facts, .cta, .stage figcaption { animation: fade .9s ease .5s both; }
+
+/* gold catching the light: a soft window slides across a brighter copy (logo on load, price on arrival) */
+.sheen { position: absolute; top: 0; bottom: 0; left: 0; width: 40%; overflow: hidden; pointer-events: none; transform: translateX(-100%);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 50%, transparent); mask-image: linear-gradient(90deg, transparent, #000 50%, transparent); }
+.sheen-in { position: absolute; top: 0; left: 0; width: 250%; transform: translateX(40%); }
+.logo-box .sheen-in img { filter: brightness(1.75) saturate(.75); }
+.logo-box .sheen { animation: sheen-out 1.4s ease-in-out 1s both; }
+.logo-box .sheen-in { animation: sheen-in 1.4s ease-in-out 1s both; }
+
+@media (min-width: 860px) {
+  .hero { grid-template-columns: minmax(0, 1.12fr) minmax(0, .88fr); column-gap: 48px; padding-block: 52px 88px; align-items: start; }
+  .hero h1 { font-size: clamp(3rem, 5.4vw, 3.9rem); margin-top: 22px; }
+  .lede { margin-top: 22px; }
+  .hero > * { grid-column: 1; }
+  .hero .stage { grid-column: 2; grid-row: 1 / span 7; align-self: center; height: 560px; margin: 0; --fh: 452px; }
+  .stage::after { left: calc(50% - 200px); width: 280px; }
+  .fridge { left: calc(50% - 160px); }
+  .hang { left: calc(50% + 26px); top: 30px; }
+  section { padding-block: 96px; }
+}
+
+/* before and after */
+.cmps { display: grid; gap: 64px; margin-top: 40px; }
+.cmp-item { width: 100%; max-width: 304px; justify-self: center; }
+.cmp-item h3 { font-size: 1.75rem; margin-bottom: 12px; }
+.cmp { margin: 0; --p: .66; }
+.cmp-labels { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; font-size: .82rem; }
+.cmp-labels span:first-child { color: var(--gold-soft); }
+.cmp-labels span:last-child { color: var(--muted); text-align: right; }
+/* without script: the two pictures side by side, each in its own frame */
+.cmp-frame { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.cmp-before, .cmp-after { min-width: 0; border-radius: 16px; overflow: hidden; border: 1px solid var(--line); }
+.cmp-after { border-color: var(--gold); }
+/* the new shop sits on the left of the line: its layer is shifted left and its picture shifted back */
+.cmp-frame img { display: block; width: 100%; height: auto; }
+/* with script: one phone, one picture over the other, and a line to drag */
+.cmp.live .cmp-frame { display: block; position: relative; overflow: hidden; border-radius: 34px; border: 1px solid rgba(203, 164, 76, .7);
+  box-shadow: 0 0 0 7px #060605, 0 0 0 8px var(--line), 0 40px 70px -30px #000; touch-action: pan-y; cursor: ew-resize; -webkit-user-select: none; user-select: none; isolation: isolate; }
+.cmp.live .cmp-before, .cmp.live .cmp-after { border: 0; border-radius: 0; }
+.cmp.live .cmp-after { position: absolute; inset: 0; transform: translateX(calc((var(--p) - 1) * 100%)); }
+.cmp.live .cmp-after-in { transform: translateX(calc((1 - var(--p)) * 100%)); }
+.cmp.live .cmp-frame img { -webkit-user-drag: none; pointer-events: none; }
+.cmp-line { position: absolute; inset: 0; pointer-events: none; transform: translateX(calc(var(--p) * 100%)); }
+.cmp-line::before { content: ""; position: absolute; top: 0; bottom: 0; left: -1px; width: 2px; background: var(--gold); box-shadow: 0 0 12px rgba(0, 0, 0, .6); }
+.cmp-knob { position: absolute; top: 50%; left: -22px; width: 44px; height: 44px; margin-top: -22px; border-radius: 50%; background: var(--gold); box-shadow: 0 4px 14px rgba(0, 0, 0, .55); display: grid; place-items: center; }
+.cmp-knob::before { content: ""; width: 22px; height: 10px; background:
+  linear-gradient(135deg, transparent 47%, #15120a 47% 60%, transparent 60%) 0 0 / 6px 5px no-repeat,
+  linear-gradient(45deg, transparent 40%, #15120a 40% 53%, transparent 53%) 0 5px / 6px 5px no-repeat,
+  linear-gradient(225deg, transparent 47%, #15120a 47% 60%, transparent 60%) 16px 0 / 6px 5px no-repeat,
+  linear-gradient(315deg, transparent 40%, #15120a 40% 53%, transparent 53%) 16px 5px / 6px 5px no-repeat; }
+.cmp-range { display: block; margin-top: 18px; }
+.cmp-range input { display: block; width: 100%; height: 44px; margin: 0; background: transparent; -webkit-appearance: none; appearance: none; cursor: pointer; }
+.cmp-range input::-webkit-slider-runnable-track { height: 2px; background: var(--line); border-radius: 2px; }
+.cmp-range input::-moz-range-track { height: 2px; background: var(--line); }
+.cmp-range input::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; margin-top: -10px; border-radius: 50%; background: var(--panel); border: 2px solid var(--gold); }
+.cmp-range input::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: var(--panel); border: 2px solid var(--gold); }
+.cmp-range input:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 4px rgba(236, 217, 160, .45); }
+.says { margin-top: 22px; display: grid; gap: 14px; }
+.says .lab { display: block; font-size: .8rem; font-weight: 700; margin-bottom: 4px; }
+.says .b .lab { color: var(--muted); }
+.says .a .lab { color: var(--gold); }
+.says ul { margin: 0; padding-left: 1.05rem; display: grid; gap: 6px; font-size: .95rem; }
+.says .b ul { color: var(--muted); }
+.says .b li::marker { color: #6f6857; }
+.says .a { border-left: 2px solid var(--gold); padding-left: 12px; font-size: .95rem; }
+.cmp-note { margin-top: 48px; max-width: 46em; }
+@media (min-width: 980px) {
+  .cmps { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; }
+  .cmp-item { max-width: 300px; }
+}
+
+/* what changes */
+.ledger { margin-top: 8px; }
+.row { display: grid; grid-template-columns: 8rem minmax(0, 1fr) minmax(0, 1fr); gap: 20px; padding: 18px 0; border-top: 1px solid var(--line); }
+.row:first-child { border-top: 0; }
+.row > * { min-width: 0; }
+.row h3 { font-size: 1.4rem; }
+.row .b { color: var(--muted); }
+.row .a { color: var(--paper); border-left: 2px solid var(--gold); padding-left: 12px; }
+.row .lab { display: block; font-size: .78rem; font-weight: 700; margin-bottom: 2px; color: #8c846f; }
+.row .a .lab { color: var(--gold); }
+@media (max-width: 700px) { .row { grid-template-columns: 1fr; gap: 8px; padding: 20px 0; } }
+
+/* two-column text sections */
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 48px; }
+.two > * { min-width: 0; }
+
+/* google listing example */
+.listing { border: 1px solid var(--line); border-radius: 18px; background: var(--panel); padding: 20px; display: grid; gap: 10px; align-content: start; }
+.listing .cap { font-size: .8rem; color: var(--muted); }
+.listing .who { display: flex; align-items: center; gap: 12px; }
+.listing .who img { width: 52px; height: 52px; border-radius: 12px; flex: none; }
+.listing .name { font-size: 1.2rem; font-weight: 700; color: var(--paper); line-height: 1.2; }
+.listing .btns { display: flex; flex-wrap: wrap; gap: 8px; }
+.listing .btns span { border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; font-size: .85rem; color: var(--gold-soft); }
+.listing .photos { aspect-ratio: 16 / 7; border-radius: 10px; border: 1px dashed var(--gold); display: grid; place-items: center; text-align: center; padding: 10px; font-size: .85rem; color: var(--gold-soft); background: repeating-linear-gradient(135deg, #1f1c14 0 14px, #1a170f 14px 28px); }
+
+/* price */
+.price-top { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 8px 20px; margin: 10px 0 26px; }
+.amount { position: relative; display: inline-block; font-family: var(--display); font-weight: 700; font-size: clamp(5rem, 26vw, 8rem); line-height: 1; margin-block: -.1em -.12em; color: var(--gold); font-variant-numeric: lining-nums; overflow: hidden; }
+.amount .sheen-in { color: #fff3cf; white-space: nowrap; }
+.amount-note { color: var(--muted); max-width: 17em; padding-bottom: 6px; }
+.offer { border: 1px solid var(--gold); border-radius: 18px; background: var(--panel); display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); }
+.offer > div { min-width: 0; padding: 24px 22px; }
+.offer > div + div { border-top: 1px solid var(--line); }
+@media (min-width: 592px) { .offer > div + div { border-top: 0; border-left: 1px solid var(--line); } }
+.offer h3 { margin-bottom: 14px; }
+.addon { margin-top: 18px; border: 1px dashed rgba(203, 164, 76, .6); border-radius: 18px; padding: 20px 22px; display: grid; gap: 8px; }
+.addon-k { font-size: .78rem; font-weight: 700; color: var(--gold); letter-spacing: .08em; text-transform: uppercase; }
+.addon h3 { font-size: 1.5rem; }
+.addon p { max-width: 40em; }
+.addon-p strong { font-family: var(--display); font-size: 1.7rem; color: var(--gold); font-variant-numeric: lining-nums; }
+.split { margin-top: 28px; }
+.bar { display: grid; grid-template-columns: 1fr 3fr; gap: 4px; height: 10px; }
+.bar i { display: block; border-radius: 6px; transform-origin: left center; }
+.bar i:first-child { background: var(--gold); }
+.bar i:last-child { background: rgba(203, 164, 76, .28); }
+.split dl { margin: 14px 0 0; display: grid; gap: 8px; }
+.split dl div { display: flex; gap: 10px; align-items: baseline; }
+.split dt { flex: none; width: 10px; height: 10px; border-radius: 3px; background: var(--gold); transform: translateY(1px); }
+.split dl div + div dt { background: rgba(203, 164, 76, .28); }
+.split dd { margin: 0; }
+.after-note { margin-top: 18px; max-width: 46em; }
+.price-top.rise .amount .sheen { animation: sheen-out 1.5s ease-in-out .35s both; }
+.price-top.rise .amount .sheen-in { animation: sheen-in 1.5s ease-in-out .35s both; }
+.split.rise .bar i:first-child { animation: grow .9s var(--ease) .2s both; }
+.split.rise .bar i:last-child { animation: grow 1.1s var(--ease) .45s both; }
+
+/* how we start */
+ol.steps { list-style: none; counter-reset: step; margin: 0; padding: 0; }
+ol.steps li { counter-increment: step; position: relative; padding: 2px 0 20px 50px; min-height: 36px; }
+ol.steps li::before { content: counter(step); position: absolute; left: 0; top: -2px; width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--gold); background: var(--ink); color: var(--gold); display: grid; place-items: center; font-family: var(--display); font-weight: 700; font-size: 1.15rem; line-height: 1; font-variant-numeric: lining-nums; }
+ol.steps li::after { content: ""; position: absolute; left: 17px; top: 34px; bottom: 0; width: 1px; background: var(--line); }
+ol.steps li:last-child { padding-bottom: 0; }
+ol.steps li:last-child::after { display: none; }
+ol.steps li.stay::before { background: var(--gold); color: var(--ink); }
+.timing { margin-top: 22px; padding: 14px 16px; border-radius: 12px; background: var(--panel); border: 1px solid var(--line); color: var(--gold-soft); }
+
+.closing { display: grid; gap: 12px; }
+.closing p { max-width: 36em; font-size: 1.1rem; }
+.closing p.fine { font-size: .86rem; }
+footer { border-top: 1px solid var(--line); padding-block: 36px 44px; color: var(--muted); font-size: .86rem; }
+footer .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; }
+footer img { width: 40px; height: 40px; border-radius: 8px; }
+
+/* scroll reveals: added by script only as an element arrives, so nothing waits hidden */
+.rise { animation: up .8s var(--ease) both; animation-delay: var(--d, 0s); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
 </style>
 </head>
 <body>
-<header class="wrap">
-  <div class="eyebrow">Proposal for Northline Commerce · December 2026 · from 3DPJulius</div>
+<header class="wrap hero">
+  <p class="for"><span>Proposal for</span>
+    <span class="logo-box"><img src="brand/logo-horizontal.png" width="365" height="107" alt="Northline Commerce"><span class="sheen" aria-hidden="true"><span class="sheen-in"><img src="brand/logo-horizontal.png" width="365" height="107" alt=""></span></span></span>
+  </p>
+  <p class="by">December 2026, from 3DPJulius</p>
   <h1>Your Marketplace page sells every day. Your website can too.</h1>
-  <p class="lede">On Marketplace you show a price on every listing, photos of real boxed stock and a 4.8 rating. Your website shows none of that yet. This proposal moves what already works onto a shop you own.</p>
-
-  <div class="pair">
-    <div class="item">
-      <div class="tag">Your website today</div>
-      <div class="shot none">No picture</div>
-      <div class="name">Frigidaire 7.5 cu. ft. top-freezer refrigerator</div>
-      <div class="chips"><span class="chip">Open box</span></div>
-      <div class="ask">Ask for price</div>
-      <div class="btns"><span class="btn ghost">Connect with us</span></div>
+  <figure class="stage">
+    <img class="fridge" src="shots/hero-fridge.png" width="250" height="640" alt="Your Frigidaire 7.5 cu. ft. top-mount refrigerator in platinum, the picture from your own website">
+    <div class="hang" aria-hidden="true">
+      <div class="tag">
+        <div class="face front"><small class="was"><s>$479</s> new at retail</small><b>$230</b><span>Open box<br>3-month exchange warranty</span></div>
+      </div>
     </div>
-    <div class="item after">
-      <div class="tag">The same item, after</div>
-      <div class="shot real">Your own photo of the real unit, in its box</div>
-      <div class="name">Frigidaire 7.5 cu. ft. top-freezer refrigerator</div>
-      <div class="chips"><span class="chip">Open box · Grade A</span><span class="chip">3-month exchange warranty</span><span class="chip">Delivery available</span><span class="chip">3 left</span></div>
-      <div class="fine">Grade A: box opened, no marks, tested and working, all parts included.</div>
-      <div class="price">$230</div>
-      <div class="btns"><span class="btn solid">Buy now</span><span class="btn ghost">Make an offer</span></div>
-    </div>
-  </div>
-  <p class="note">Example only. The price and the warranty wording come from your own Marketplace listings; the grade and the stock count are suggestions for you to decide.</p>
+    <figcaption>Your Frigidaire 7.5 cu. ft.: the retail price, and yours. The retail figure is an example.</figcaption>
+  </figure>
+  <p class="lede">On Marketplace you show a price on every listing and photos of real boxed stock. When I looked at your website this week, it showed none of that. This proposal moves what already works onto a shop you own.</p>
+  <ul class="facts"><li>A price on every item</li><li>Your own photos</li><li>Pay online or at pickup</li><li>Yours to keep</li></ul>
+  <a class="cta" href="#price">See what is included</a>
 </header>
+
+<section id="compare">
+  <div class="wrap">
+    <h2 data-reveal>Before and after, page by page</h2>
+    <p class="intro" data-reveal>Each phone shows one page twice. On the left, a design mockup of the new shop. On the right, your website as it looked on a phone on 2 December 2026. Drag across a picture to move the line.</p>
+
+    <div class="cmps">
+      <article class="cmp-item">
+        <h3>Home page</h3>
+        <figure class="cmp" data-cmp>
+          <div class="cmp-labels" aria-hidden="true"><span>The new shop</span><span>Your site today</span></div>
+          <div class="cmp-frame">
+            <div class="cmp-after"><div class="cmp-after-in"><img src="shots/after-home.jpg" width="600" height="1298" loading="lazy" alt="Design mockup of the new home page on a phone: your logo, the warranty and delivery line, your showroom picture, the heading Open-box appliances and electronics, with the price on every one, a Shop open-box deals button, a WhatsApp button, and the first refrigerators with their prices."></div></div>
+            <div class="cmp-before"><img src="shots/before-home.jpg" width="600" height="1298" loading="lazy" alt="Your home page today on a phone: the logo, the words Quality Appliances. Better Value., a showroom picture, a Shop Now button, links for New, Used and Open Box, round category icons, and Messenger and WhatsApp buttons. No price anywhere."></div>
+            <div class="cmp-line" data-live hidden><span class="cmp-knob"></span></div>
+          </div>
+          <label class="cmp-range" data-live hidden><span class="vh">Move the line between your home page today and the new one</span><input type="range" min="0" max="100" value="66" step="1"></label>
+          <figcaption class="vh">Your home page today, and the design mockup of the new one.</figcaption>
+        </figure>
+        <div class="says">
+          <div class="b"><span class="lab">Before</span><ul>
+            <li>No price on the first screen.</li>
+            <li>New, Used and Open Box links get the same space.</li>
+            <li>The only way to buy is to start a message in Messenger or WhatsApp.</li>
+          </ul></div>
+          <p class="a"><span class="lab">After</span>Warranty and delivery at the top, prices from the first scroll, and WhatsApp one tap away on every page.</p>
+        </div>
+      </article>
+
+      <article class="cmp-item">
+        <h3>Refrigerators</h3>
+        <figure class="cmp" data-cmp>
+          <div class="cmp-labels" aria-hidden="true"><span>The new shop</span><span>Your site today</span></div>
+          <div class="cmp-frame">
+            <div class="cmp-after"><div class="cmp-after-in"><img src="shots/after-fridges.jpg" width="600" height="1298" loading="lazy" alt="Design mockup of the new refrigerators page: filters for price, grade and brand, then the Hisense at 940 dollars, grade B, 1 left, and the Hamilton Beach at 330 dollars, grade A, 2 left, with a space for your own photo of the real unit."></div></div>
+            <div class="cmp-before"><img src="shots/before-fridges.jpg" width="600" height="1298" loading="lazy" alt="Your refrigerators page today on a phone: Showing all 16 results, a Hisense four-door refrigerator and a Hamilton Beach refrigerator with a grey no-picture box, both marked Open Box, Ask for price, In stock and Connect With Us."></div>
+            <div class="cmp-line" data-live hidden><span class="cmp-knob"></span></div>
+          </div>
+          <label class="cmp-range" data-live hidden><span class="vh">Move the line between your refrigerators page today and the new one</span><input type="range" min="0" max="100" value="66" step="1"></label>
+          <figcaption class="vh">Your refrigerators page today, and the design mockup of the new one.</figcaption>
+        </figure>
+        <div class="says">
+          <div class="b"><span class="lab">Before</span><ul>
+            <li>16 refrigerators, and every card says “Ask for price”.</li>
+            <li>“Connect With Us” where a price and a buy button would be.</li>
+            <li>Grey no-picture boxes. Across the site, 18 of your 44 items have one.</li>
+            <li>“In stock”, with no count.</li>
+          </ul></div>
+          <p class="a"><span class="lab">After</span>A price, a grade and the number left on every card. Where there is no photo yet, a space for your own photo of the real unit.</p>
+        </div>
+      </article>
+
+      <article class="cmp-item">
+        <h3>One item</h3>
+        <figure class="cmp" data-cmp>
+          <div class="cmp-labels" aria-hidden="true"><span>The new shop</span><span>Your site today</span></div>
+          <div class="cmp-frame">
+            <div class="cmp-after"><div class="cmp-after-in"><img src="shots/after-item.jpg" width="600" height="1298" loading="lazy" alt="Design mockup of the new item page for the same Frigidaire: the picture, spaces for your own photos, the price of 230 dollars, Open box, Grade A, 3 left, a Buy now button and a Make an offer button."></div></div>
+            <div class="cmp-before"><img src="shots/before-item.jpg" width="600" height="1298" loading="lazy" alt="Your item page today for the Frigidaire 7.5 cu. ft. Top-Mount Refrigerator, Platinum: the picture, Condition Open Box, Brand Frigidaire, Model EFR780, and Ask for price, with Messenger and WhatsApp buttons."></div>
+            <div class="cmp-line" data-live hidden><span class="cmp-knob"></span></div>
+          </div>
+          <label class="cmp-range" data-live hidden><span class="vh">Move the line between your item page today and the new one</span><input type="range" min="0" max="100" value="66" step="1"></label>
+          <figcaption class="vh">Your item page today, and the design mockup of the new one.</figcaption>
+        </figure>
+        <div class="says">
+          <div class="b"><span class="lab">Before</span><ul>
+            <li>“Ask for price” where the price should be.</li>
+            <li>“Condition: Open Box”, with nothing on what that means for this unit.</li>
+            <li>No warranty, delivery or pickup information.</li>
+          </ul></div>
+          <p class="a"><span class="lab">After</span>$230, Buy now and Make an offer. Condition and model stay where your buyers already look for them, with the grade written out and your warranty and delivery on the page.</p>
+        </div>
+      </article>
+    </div>
+    <p class="fine cmp-note">The mockup is a design, not the finished shop. The product pictures are the ones on your website today; your own photos of the real units take their place. The $230 is your Marketplace price for this Frigidaire; on the other cards the prices are taken from your Marketplace listings as examples. The grades and the stock counts are examples for you to decide.</p>
+  </div>
+</section>
 
 <section>
   <div class="wrap">
-    <h2>What changes</h2>
+    <h2 data-reveal>What changes</h2>
     <div class="ledger">
-      <div class="row"><div class="what">Prices</div><div class="today"><span class="lab">Today</span>All 44 items say "Ask for price".</div><div class="after-cell"><span class="lab">After</span>Every item shows its price, the same one you already post on Marketplace.</div></div>
-      <div class="row"><div class="what">Photos</div><div class="today"><span class="lab">Today</span>18 of the 44 items show an empty grey box.</div><div class="after-cell"><span class="lab">After</span>Your own photos of the real boxed units, several per item.</div></div>
-      <div class="row"><div class="what">Buying</div><div class="today"><span class="lab">Today</span>Every sale starts with a message.</div><div class="after-cell"><span class="lab">After</span>Buyers can pay online at your price, or message you as before and pay at pickup or delivery. You choose which items can be bought online.</div></div>
-      <div class="row"><div class="what">Offers</div><div class="today"><span class="lab">Today</span>Buyers negotiate with you in Messenger.</div><div class="after-cell"><span class="lab">After</span>They still do. Each item shows your asking price and a "Make an offer" button that opens Messenger with the item already named. When you agree, you send a payment link at the agreed price from your phone, or the buyer pays at pickup.</div></div>
-      <div class="row"><div class="what">Trust</div><div class="today"><span class="lab">Today</span>No warranty, delivery, pickup or returns information.</div><div class="after-cell"><span class="lab">After</span>Your exchange warranty, delivery and pickup written out plainly, on their own pages and on every item.</div></div>
-      <div class="row"><div class="what">Reputation</div><div class="today"><span class="lab">Today</span>Your 4.8 rating from 19 Marketplace buyers is not on the site.</div><div class="after-cell"><span class="lab">After</span>The rating is shown with a link, and every buyer is asked for a Google review after the sale.</div></div>
-      <div class="row"><div class="what">Range</div><div class="today"><span class="lab">Today</span>Bikes, scooters and laptops sell on Marketplace. Those sections of the site are empty.</div><div class="after-cell"><span class="lab">After</span>The full range. A section only appears when it has stock.</div></div>
-      <div class="row"><div class="what">Sold items</div><div class="today"><span class="lab">Today</span>The same item is posted many times, and sold ones stay up.</div><div class="after-cell"><span class="lab">After</span>One page per item, showing how many are left. When the last one sells online it comes off the shop by itself; after a cash sale you mark it sold on your phone.</div></div>
-      <div class="row"><div class="what">The site</div><div class="today"><span class="lab">Today</span>A "free trial" banner on every page says the site will expire.</div><div class="after-cell"><span class="lab">After</span>Your own shop on your own account. No banner, nothing that expires, and the security updates are done by the platform.</div></div>
+      <div class="row" data-reveal><h3>Prices</h3><p class="b"><span class="lab">Before</span>All 44 items said “Ask for price”.</p><p class="a"><span class="lab">After</span>Every item shows its price, the same one you already post on Marketplace, beside what the item sells for new at retail.</p></div>
+      <div class="row" data-reveal><h3>Photos</h3><p class="b"><span class="lab">Before</span>18 of the 44 items showed an empty grey box.</p><p class="a"><span class="lab">After</span>Your own photos of the real boxed units, several per item.</p></div>
+      <div class="row" data-reveal><h3>Buying</h3><p class="b"><span class="lab">Before</span>Every sale started with a message.</p><p class="a"><span class="lab">After</span>Buyers can pay online at your price, or message you as before and pay at pickup or delivery. You choose which items can be bought online.</p></div>
+      <div class="row" data-reveal><h3>Offers</h3><p class="b"><span class="lab">Before</span>Buyers negotiate with you in Messenger.</p><p class="a"><span class="lab">After</span>They still do. Each item shows your asking price and a “Make an offer” button that opens Messenger with the item already named. When you agree, you send a payment link at the agreed price from your phone, or the buyer pays at pickup.</p></div>
+      <div class="row" data-reveal><h3>Trust</h3><p class="b"><span class="lab">Before</span>No warranty, delivery, pickup or returns information.</p><p class="a"><span class="lab">After</span>Your exchange warranty, delivery and pickup written out plainly, on their own pages and on every item.</p></div>
+      <div class="row" data-reveal><h3>Reviews</h3><p class="b"><span class="lab">Before</span>No reviews on the site, and no way for a happy buyer to leave one.</p><p class="a"><span class="lab">After</span>Every buyer is asked for a Google review after the sale, so your reviews build where anyone searching can see them.</p></div>
+      <div class="row" data-reveal><h3>Range</h3><p class="b"><span class="lab">Before</span>Bikes, scooters and laptops sell on Marketplace. Those sections of the site were empty.</p><p class="a"><span class="lab">After</span>The full range. A section only appears when it has stock.</p></div>
+      <div class="row" data-reveal><h3>Sold items</h3><p class="b"><span class="lab">Before</span>The same item is posted many times, and sold ones stay up.</p><p class="a"><span class="lab">After</span>One page per item, showing how many are left. When the last one sells online it comes off the shop by itself; after a cash sale you mark it sold on your phone.</p></div>
+      <div class="row" data-reveal><h3>The site</h3><p class="b"><span class="lab">Before</span>Your site runs on WordPress, where updates and security are yours to look after.</p><p class="a"><span class="lab">After</span>Your own shop on your own Shopify account. The platform does the security updates.</p></div>
     </div>
   </div>
 </section>
@@ -135,71 +399,86 @@ img{max-width:100%}
 <section>
   <div class="wrap two">
     <div>
-      <h2>Get found on Google, not only on Marketplace</h2>
+      <h2 data-reveal>Get found on Google, not only on Marketplace</h2>
       <p>A Google Business Profile is the free listing that appears in Google Search and on Google Maps when someone looks for your name or for appliances near them. If you already have one, I tidy it and connect it to the shop. If not, I set it up with you.</p>
-      <ul class="plain" style="margin-top:14px">
-        <li><strong>Reviews everyone can see.</strong> Your 4.8 rating lives inside Facebook. Google reviews show to anyone who searches for you.</li>
+      <ul class="plain" style="margin-top:18px">
+        <li><strong>Reviews everyone can see.</strong> Google reviews show to anyone who searches for you, and they grow with every sale.</li>
         <li><strong>No storefront needed.</strong> If you deliver or meet buyers, Google lets you show the area you serve and keep the address private.</li>
-        <li><strong>Tap-to-review cards.</strong> At pickup the buyer taps their phone on the card and lands on your review page.</li>
+        <li><strong>Tap-to-review keychains.</strong> An add-on: at pickup the buyer taps their phone on the keychain and lands on your review page.</li>
         <li><strong>Google checks the business is real</strong> before the listing goes live. I prepare everything; the check itself is done by you.</li>
       </ul>
     </div>
-    <div class="item after" aria-label="Example of a Google listing">
-      <div class="tag">How it can look in a Google search</div>
-      <div class="name" style="font-size:1.15rem">Your shop name</div>
-      <div><span class="stars">★★★★★</span> <span class="fine">your Google reviews</span></div>
-      <div class="fine">Appliance store · Open-box appliances and electronics</div>
-      <div class="fine">Open today · the hours you set · Delivers across your area</div>
-      <div class="btns"><span class="btn ghost">Website</span><span class="btn ghost">Call</span><span class="btn ghost">Directions</span></div>
-      <div class="shot real" style="aspect-ratio: 16 / 7">Photos of your real stock</div>
+    <div class="listing" data-reveal aria-label="Example of a Google listing">
+      <p class="cap">How it can look in a Google search</p>
+      <div class="who"><img src="brand/logo-mark.png" width="126" height="126" loading="lazy" alt="Your logo mark"><div><p class="name">Northline Commerce</p><p class="fine">Your Google reviews show here</p></div></div>
+      <p class="fine">Appliance store. Open-box appliances and electronics.</p>
+      <p class="fine">Open today, the hours you set. Delivers across your area.</p>
+      <div class="btns" aria-hidden="true"><span>Website</span><span>Call</span><span>Directions</span></div>
+      <div class="photos">Photos of your real stock</div>
     </div>
   </div>
 </section>
 
-<section>
+<section id="price">
   <div class="wrap">
-    <h2>What is included, and what it costs</h2>
-    <div class="price" style="margin-bottom:16px">$500<small>one time, for the shop and the automations together</small></div>
-    <div class="plates">
-      <div class="plate">
+    <h2 data-reveal>What is included, and what it costs</h2>
+    <div class="price-top" data-reveal>
+      <span class="amount">$300<span class="sheen" aria-hidden="true"><span class="sheen-in">$300</span></span></span>
+      <p class="amount-note">one time, for the shop and the automations together, with free support for the first month</p>
+    </div>
+    <div class="offer" data-reveal>
+      <div>
         <h3>The Shop</h3>
-        <ul>
+        <ul class="plain">
           <li>Your logo and your black and gold look on a Shopify shop</li>
           <li>Up to 60 items moved over, each with price, photos and a condition grade</li>
           <li>Pages for delivery and pickup, warranty, returns, privacy, terms, about and contact</li>
           <li>Online payment and payment links at an agreed price, set up and tested with a test order</li>
           <li>Built for phones first</li>
-          <li>One hour with you, so you can add and change items from your phone</li>
-          <li>Two rounds of changes before launch</li>
+          <li>WhatsApp one tap away on every page, for questions and offers</li>
+          <li>Free support and help for the first month after launch</li>
         </ul>
       </div>
-      <div class="plate main">
+      <div>
         <h3>The Automations</h3>
-        <ul>
+        <ul class="plain">
           <li><strong>Google Business Profile.</strong> Your free listing on Google Search and Maps, set up with you: hours, photos of real stock, your delivery area, a link to the shop</li>
-          <li><strong>Google review requests.</strong> A message after each sale, plus 2 tap-to-review cards for pickups and deliveries</li>
+          <li><strong>Google review requests.</strong> A message after each sale, asking the buyer for a Google review</li>
           <li><strong>New-arrivals list.</strong> Buyers sign up; an email goes out when stock lands</li>
           <li><strong>One inbox.</strong> Enquiries in one place, with saved answers to the usual questions</li>
         </ul>
       </div>
     </div>
-    <p class="note">To start: a deposit of $125 (about a quarter, non-refundable). The balance of $375 is due on launch day. After launch you run the shop yourself; any later change is quoted before work starts. Also later, when you want them: local ads for new arrivals, and a helper that turns a phone photo and a model number into a draft listing.</p>
+    <div class="addon" data-reveal>
+      <p class="addon-k">Add-on package</p>
+      <h3>Tap-to-review NFC keychains</h3>
+      <p>A buyer taps their phone on the keychain at pickup or delivery and lands on your Google review page. No app needed.</p>
+      <p class="addon-p"><strong>4 for $50</strong></p>
+    </div>
+    <div class="split" data-reveal>
+      <div class="bar" aria-hidden="true"><i></i><i></i></div>
+      <dl>
+        <div><dt><span class="vh">Deposit</span></dt><dd>To start: a deposit of <strong>$75</strong> (a quarter, non-refundable).</dd></div>
+        <div><dt><span class="vh">Balance</span></dt><dd>The balance of <strong>$225</strong> is due on launch day.</dd></div>
+      </dl>
+    </div>
+    <p class="after-note">Support is free for the first month after launch: I stay with you and check that everything runs well. After that, we review any changes together.</p>
+    <p class="fine after-note">Later, we can look at more automations together, and at an ad package where I run Facebook ads for you. Each of those gets its own quote.</p>
   </div>
 </section>
 
 <section>
   <div class="wrap two">
     <div>
-      <h2>What you pay others</h2>
+      <h2 data-reveal>What you pay others</h2>
       <ul class="plain">
         <li><strong>Shopify:</strong> about $50 a month, paid by you directly to Shopify. It often runs promos for new shops, so the first months can cost less.</li>
-        <li><strong>Card fees:</strong> 2.8% + 30¢ on each online card payment. A $230 item paid by card online costs about $6.74 in fees. Payments you take at pickup are outside Shopify.</li>
         <li><strong>Your domain:</strong> you already have it. It moves with you.</li>
       </ul>
-      <p class="fine" style="margin-top:10px">Shopify's Canadian list price was $49 a month when read on 1 December 2026. It can change. Shopify approves card payments for every new shop at sign-up.</p>
+      <p class="fine" style="margin-top:14px">Shopify's Canadian list price was $49 a month when read on 1 December 2026. It can change. Shopify approves card payments for every new shop at sign-up.</p>
     </div>
     <div>
-      <h2>You own everything</h2>
+      <h2 data-reveal>You own everything</h2>
       <ul class="plain">
         <li>The shop, its customers and its payouts are on <strong>your</strong> account, in your name.</li>
         <li>I work as a helper you invite. You choose what I can see and can remove me at any time.</li>
@@ -213,33 +492,129 @@ img{max-width:100%}
 <section>
   <div class="wrap two">
     <div>
-      <h2>What I need from you</h2>
+      <h2 data-reveal>What I need from you</h2>
       <ul class="plain">
         <li>Your OK to use your Marketplace prices, or a price list</li>
         <li>Your photos of the real units, as taken on the phone</li>
         <li>Your warranty, returns and delivery terms in your own words</li>
         <li>Pickup address and hours, as you want them shown</li>
         <li>Which name the shop carries</li>
-        <li>The product list from your current site, exported once</li>
+        <li>The product list from your website, exported once, if you still have it</li>
       </ul>
     </div>
     <div>
-      <h2>How we start</h2>
-      <ol class="steps">
-        <li>You pick a package.</li>
-        <li>You pay the deposit and get an invoice.</li>
+      <h2 data-reveal>How we start</h2>
+      <ol class="steps" data-reveal>
+        <li>You say yes and pay the $75 deposit. You get an invoice.</li>
         <li>You send the prices, photos and terms.</li>
         <li>I build the shop on a private preview.</li>
         <li>You check it on your phone and ask for changes.</li>
-        <li>Launch day, then the one-hour hand-over.</li>
+        <li>Launch day. I show you how to add and change items from your phone.</li>
+        <li class="stay">For the first month, free support: I stay with you and check that everything runs well.</li>
+        <li>After that, we review any changes together.</li>
       </ol>
-      <p class="fine" style="margin-top:10px">Two to three weeks from the day the deposit and your content arrive.</p>
+      <p class="timing">I aim to have the shop built within two weeks of the day the deposit and your content arrive.</p>
     </div>
   </div>
 </section>
 
+<section id="start">
+  <div class="wrap closing">
+    <h2 data-reveal>Ready when you are</h2>
+    <p>Message me and I will send the deposit details. The work starts the day the deposit and your content arrive.</p>
+    <p class="fine">This quote holds until 16 December 2026.</p>
+  </div>
+</section>
+
 <footer>
-  <div class="wrap">Prepared by 3DPJulius. All prices in Canadian dollars. This is a quote, not an invoice.</div>
+  <div class="wrap"><img src="brand/logo-mark.png" width="126" height="126" loading="lazy" alt=""><p>Prepared by 3DPJulius. All prices in Canadian dollars. This is a quote, not an invoice.</p></div>
 </footer>
+
+<script>
+(function () {
+  var reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var hasIO = 'IntersectionObserver' in window;
+  var each = function (list, fn) { Array.prototype.forEach.call(list, fn); };
+
+  /* before and after: one phone, a line to drag (touch, mouse) and a slider (keyboard) */
+  each(document.querySelectorAll('[data-cmp]'), function (cmp) {
+    var frame = cmp.querySelector('.cmp-frame');
+    var range = cmp.querySelector('input[type="range"]');
+    if (!frame || !range) return;
+    var touched = false, raf = 0, down = false, decided = false, sx = 0, sy = 0;
+    function set(v) {
+      v = Math.max(0, Math.min(100, v));
+      cmp.style.setProperty('--p', (v / 100).toFixed(4));
+      range.value = String(Math.round(v));
+    }
+    function took() { touched = true; if (raf) { cancelAnimationFrame(raf); raf = 0; } }
+    function at(e) { var r = frame.getBoundingClientRect(); if (r.width) set((e.clientX - r.left) / r.width * 100); }
+    range.addEventListener('input', function () { took(); set(+range.value); });
+    frame.addEventListener('pointerdown', function (e) {
+      down = true; sx = e.clientX; sy = e.clientY; decided = e.pointerType === 'mouse';
+      if (decided) { took(); at(e); try { frame.setPointerCapture(e.pointerId); } catch (err) {} }
+    });
+    frame.addEventListener('pointermove', function (e) {
+      if (!down) return;
+      if (!decided) {
+        var dx = Math.abs(e.clientX - sx), dy = Math.abs(e.clientY - sy);
+        if (dx < 6 && dy < 6) return;
+        if (dy > dx) { down = false; return; }
+        decided = true; took();
+        try { frame.setPointerCapture(e.pointerId); } catch (err) {}
+      }
+      at(e);
+    });
+    var stop = function () { down = false; };
+    frame.addEventListener('pointerup', stop);
+    frame.addEventListener('pointercancel', stop);
+    cmp.classList.add('live');
+    each(cmp.querySelectorAll('[data-live]'), function (el) { el.hidden = false; });
+    set(66);
+
+    /* one gentle hint the first time the phone is in view */
+    cmp.hint = function () {
+      if (touched || reduce) return;
+      var keys = [[66, 0], [30, 750], [84, 1750], [66, 2400]], t0 = 0;
+      var ease = function (t) { return t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; };
+      var step = function (now) {
+        if (touched) return;
+        if (!t0) t0 = now;
+        var t = now - t0;
+        for (var i = 1; i < keys.length; i++) {
+          if (t <= keys[i][1]) {
+            var a = keys[i - 1], b = keys[i];
+            set(a[0] + (b[0] - a[0]) * ease((t - a[1]) / (b[1] - a[1])));
+            raf = requestAnimationFrame(step);
+            return;
+          }
+        }
+        set(66); raf = 0;
+      };
+      raf = requestAnimationFrame(step);
+    };
+  });
+
+  if (!hasIO) return;
+  var hintIO = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) { hintIO.unobserve(e.target); if (e.target.hint) e.target.hint(); }
+    });
+  }, { threshold: 0.6 });
+  each(document.querySelectorAll('[data-cmp]'), function (c) { hintIO.observe(c); });
+
+  /* scroll reveals: only for things still below the screen; nothing is hidden before this runs */
+  if (reduce) return;
+  var revealIO = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) { e.target.classList.add('rise'); revealIO.unobserve(e.target); }
+    });
+  }, { rootMargin: '0px 0px 10% 0px' });
+  each(document.querySelectorAll('[data-reveal]'), function (el) {
+    if (el.getBoundingClientRect().top < window.innerHeight) return;
+    revealIO.observe(el);
+  });
+})();
+</script>
 </body>
 </html>
